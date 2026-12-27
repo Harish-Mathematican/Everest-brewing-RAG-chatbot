@@ -6,12 +6,25 @@ in-memory dense semantic vectorizer with cosine similarity calculation.
 """
 
 from typing import List, Union
+import hashlib
 import math
 import re
 from collections import Counter
 
 
+def stable_hash(token: str) -> int:
+    """
+    The same word gives the same number every time, on every computer.
+    Python's own hash() is different each time Python starts, so a saved index stopped
+    matching new questions after a restart.
+    """
+    return int(hashlib.md5(token.encode("utf-8")).hexdigest(), 16)
+
+
 class BaseEmbeddingModel:
+    # Saved with the index. If it changes, the saved vectors are out of date.
+    signature = "unknown"
+
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         raise NotImplementedError
 
@@ -26,6 +39,7 @@ class DenseSemanticEmbeddings(BaseEmbeddingModel):
     """
     def __init__(self, vector_dim: int = 384):
         self.vector_dim = vector_dim
+        self.signature = f"word-hash-md5-{vector_dim}"
 
     def _tokenize(self, text: str) -> List[str]:
         words = re.findall(r"\b[a-zA-Z0-9_-]{2,}\b", text.lower())
@@ -42,8 +56,7 @@ class DenseSemanticEmbeddings(BaseEmbeddingModel):
         vec = [0.0] * self.vector_dim
 
         for token, count in counts.items():
-            # Stable non-cryptographic hash mapping to vector dimension
-            idx = abs(hash(token)) % self.vector_dim
+            idx = stable_hash(token) % self.vector_dim
             weight = (1.0 + math.log(count)) * (1.0 + 0.1 * min(len(token), 10))
             vec[idx] += weight
 
@@ -75,6 +88,7 @@ class HuggingFaceSentenceEmbeddings(BaseEmbeddingModel):
         except Exception:
             # Fallback to internal dense embedder
             self._model = None
+        self.signature = model_name if self._model is not None else self._fallback.signature
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         if self._model is not None:

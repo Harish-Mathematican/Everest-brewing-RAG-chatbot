@@ -74,15 +74,34 @@ class HybridVectorStore:
             try:
                 with open(file_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                    self.records = [VectorRecord.from_dict(r) for r in data]
-            except Exception as e:
+            except (OSError, json.JSONDecodeError) as e:
                 print(f"Warning: Could not load vectorstore from {file_path}: {e}")
+                return
+
+            # Indexes saved before this check are a plain list with no signature
+            saved_with = data.get("signature") if isinstance(data, dict) else None
+            records = data["records"] if isinstance(data, dict) else data
+            self.records = [VectorRecord.from_dict(r) for r in records]
+            if self.records and saved_with != self.embedding_function.signature:
+                self._re_embed()
+
+    def _re_embed(self):
+        """
+        The text is still good but its vectors came from a different embedding, so make new ones.
+        """
+        vectors = self.embedding_function.embed_documents([r.content for r in self.records])
+        for record, vector in zip(self.records, vectors):
+            record.embedding = vector
+        self.persist()
 
     def persist(self):
         if self.persist_directory:
             file_path = self._get_store_file_path()
             with open(file_path, "w", encoding="utf-8") as f:
-                json.dump([r.to_dict() for r in self.records], f, indent=2)
+                json.dump({
+                    "signature": self.embedding_function.signature,
+                    "records": [r.to_dict() for r in self.records]
+                }, f)
 
     def add_documents(self, documents: List[DocumentChunk], ids: Optional[List[str]] = None) -> List[str]:
         if not documents:
