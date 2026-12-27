@@ -35,7 +35,6 @@ st.markdown("""
     .main-header {
         font-size: 2.2rem;
         font-weight: 800;
-        color: #0f172a;
         margin-bottom: 0.2rem;
     }
     .sub-header {
@@ -54,7 +53,6 @@ st.markdown("""
         margin-right: 8px;
     }
     .citation-card {
-        background-color: #f8fafc;
         border-left: 3px solid #0284c7;
         padding: 12px 16px;
         margin: 8px 0;
@@ -81,6 +79,20 @@ def get_rag_pipeline():
 
 
 pipeline = get_rag_pipeline()
+
+
+def match_note(route, score, mode):
+    """Only a document search has a real match score, so other routes show nothing."""
+    if route != "knowledge_retrieval":
+        return ""
+    return f" &bull; Best match: {int(score * 100)}% &bull; Answered by: {mode}"
+
+
+def source_label(source):
+    """[S1] in the answer points to the source labelled S1."""
+    label = source.get("label", "Source")
+    return f"{label} (cited)" if source.get("cited") else label
+
 
 # Sidebar Controls & Stats
 with st.sidebar:
@@ -169,7 +181,7 @@ with tab_chat:
                     "small_talk": "💬 Conversational"
                 }
                 badge_text = route_icons.get(msg["route"], msg["route"])
-                st.markdown(f'<span class="badge-route">{badge_text}</span> <small style="color:#64748b;">Latency: {msg.get("latency", 0)}s &bull; Confidence: {int(msg.get("confidence", 1.0)*100)}%</small>', unsafe_allow_html=True)
+                st.markdown(f'<span class="badge-route">{badge_text}</span> <small style="color:#64748b;">Latency: {msg.get("latency", 0)}s{match_note(msg["route"], msg.get("confidence", 0), msg.get("mode"))}</small>', unsafe_allow_html=True)
 
             st.markdown(msg["content"])
 
@@ -178,7 +190,7 @@ with tab_chat:
                     for s in msg["sources"]:
                         st.markdown(f"""
                         <div class="citation-card">
-                            <strong>Source:</strong> <code>{s['source']}</code> &bull; <strong>Relevance Score:</strong> {s['score']}<br>
+                            <strong>{source_label(s)}:</strong> <code>{s['source']}</code> &bull; <strong>Relevance Score:</strong> {s['score']}<br>
                             <em style="color:#64748b;">"{s['preview']}"</em>
                         </div>
                         """, unsafe_allow_html=True)
@@ -207,7 +219,7 @@ with tab_chat:
                     "small_talk": "💬 Conversational"
                 }
                 badge_text = route_icons.get(result["route"], result["route"])
-                st.markdown(f'<span class="badge-route">{badge_text}</span> <small style="color:#64748b;">Latency: {result["latency_seconds"]}s &bull; Confidence: {int(result["confidence_score"]*100)}%</small>', unsafe_allow_html=True)
+                st.markdown(f'<span class="badge-route">{badge_text}</span> <small style="color:#64748b;">Latency: {result["latency_seconds"]}s{match_note(result["route"], result["confidence_score"], result.get("mode"))}</small>', unsafe_allow_html=True)
 
                 st.markdown(result["answer"])
 
@@ -216,7 +228,7 @@ with tab_chat:
                         for s in result["sources"]:
                             st.markdown(f"""
                             <div class="citation-card">
-                                <strong>Source:</strong> <code>{s['source']}</code> &bull; <strong>Relevance Score:</strong> {s['score']}<br>
+                                <strong>{source_label(s)}:</strong> <code>{s['source']}</code> &bull; <strong>Relevance Score:</strong> {s['score']}<br>
                                 <em style="color:#64748b;">"{s['preview']}"</em>
                             </div>
                             """, unsafe_allow_html=True)
@@ -227,7 +239,8 @@ with tab_chat:
             "sources": result.get("sources", []),
             "route": result["route"],
             "latency": result["latency_seconds"],
-            "confidence": result["confidence_score"]
+            "confidence": result["confidence_score"],
+            "mode": result.get("mode")
         })
 
 # =====================================================================
@@ -338,7 +351,7 @@ with tab_inspector:
 with tab_architecture:
     st.markdown("### 🏛️ #Gyan Labs Enterprise RAG Architecture")
     st.markdown("""
-    The #Gyan Labs RAG platform implements a state-of-the-art modular architecture designed for high throughput, sub-50ms latency, and zero ungrounded hallucinations:
+    The #Gyan Labs RAG platform is built from separate parts, and checks every citation before showing an answer:
     
     1. **Ingestion & Chunking Layer:** Handles multi-source parsing (URLs, PDFs, Markdown, CSV, JSON) using recursive semantic chunking with metadata preservation.
     2. **Embedding & Vector Storage:** Utilizes dense normalized representations and hybrid in-memory vector indexing with **Maximal Marginal Relevance (MMR)** re-ranking to eliminate redundancy.
