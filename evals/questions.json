@@ -1,0 +1,17 @@
+[
+  {"question": "Which hardware token authenticates internal service requests?", "document": "03_zero_trust_security_and_governance.md"},
+  {"question": "Which Canadian privacy laws do we follow?", "document": "03_zero_trust_security_and_governance.md"},
+  {"question": "What happens to phone numbers in documents before they are indexed?", "document": "03_zero_trust_security_and_governance.md"},
+  {"question": "What does the agent do when a tool call fails?", "document": "01_agentic_ai_orchestration.md"},
+  {"question": "How are complex business problems split into smaller steps?", "document": "01_agentic_ai_orchestration.md"},
+  {"question": "What value of lambda is used for MMR?", "document": "02_hybrid_vector_retrieval_and_mmr.md"},
+  {"question": "How are near-duplicate chunks removed from search results?", "document": "02_hybrid_vector_retrieval_and_mmr.md"},
+  {"question": "Which cities have GPU data centers?", "document": "04_high_performance_gpu_clusters.md"},
+  {"question": "How are the training nodes connected to each other?", "document": "04_high_performance_gpu_clusters.md"},
+  {"question": "How much memory does quantization save?", "document": "05_distributed_vector_indexing_and_sharding.md"},
+  {"question": "What is the efConstruction setting for HNSW?", "document": "05_distributed_vector_indexing_and_sharding.md"},
+  {"question": "How is faithfulness calculated?", "document": "06_prompt_engineering_and_evaluation_harness.md"},
+  {"question": "What is the capital of France?", "document": null},
+  {"question": "How many vacation days do employees get?", "document": null},
+  {"question": "What is the office wifi password?", "document": null}
+]
