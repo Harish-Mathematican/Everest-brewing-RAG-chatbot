@@ -33,9 +33,18 @@ CHUNK_OVERLAP = int(os.getenv("RAG_CHUNK_OVERLAP", 150))
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 COLLECTION_NAME = "gyanlabs_enterprise_knowledge"
 
-# LLM Inference Providers
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+# LLM Inference Providers. The first one with a key is used: Claude, then Groq, then OpenAI.
+def _key(name: str) -> str:
+    """Older copies of .env.example had placeholders such as 'your_groq_api_key_here'."""
+    value = os.getenv(name, "").strip()
+    return "" if value.startswith("your_") else value
+
+
+ANTHROPIC_API_KEY = _key("ANTHROPIC_API_KEY")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-6")
+CLAUDE_MAX_TOKENS = int(os.getenv("CLAUDE_MAX_TOKENS", 4000))  # includes the model's thinking
+GROQ_API_KEY = _key("GROQ_API_KEY")
+OPENAI_API_KEY = _key("OPENAI_API_KEY")
 DEFAULT_LLM_MODEL = os.getenv("DEFAULT_LLM_MODEL", "llama-3.3-70b-versatile")
 TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", 0.2))
 MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", 1024))

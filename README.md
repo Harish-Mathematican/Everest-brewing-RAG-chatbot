@@ -10,7 +10,7 @@
 > **Educational & Research Demonstration Disclaimer:**  
 > This project, including the fictitious enterprise identity ("#Gyan Labs / HashGyan Technologies"), simulated technical whitepapers, and sample telemetry datasets, is created strictly for **educational, open-source portfolio demonstration, and technical RAG research**. All architectural benchmarks, server node identifiers, and company datasets are entirely synthetic. Any resemblance to real organizations is purely coincidental.
 
-**#GyanLabs-Enterprise-RAG** is a production-ready, modular **Retrieval-Augmented Generation (RAG)** platform engineered for high-throughput enterprise knowledge discovery. It combines **multi-source document ingestion** (Web URLs, PDFs, Markdown, CSV, JSON), **semantic intent query routing**, **hybrid vector search with Maximal Marginal Relevance (MMR)**, and **Natural Language Text-to-SQL analytics**.
+**#GyanLabs-Enterprise-RAG** is a modular **Retrieval-Augmented Generation (RAG)** learning project for asking questions about company documents. It combines **multi-source document ingestion** (Web URLs, PDFs, Markdown, CSV, JSON), **semantic intent query routing**, **vector search with Maximal Marginal Relevance (MMR)**, and **Natural Language Text-to-SQL analytics**.
 
 ---
 
@@ -37,7 +37,7 @@ flowchart TD
 
     subgraph Synthesis ["3. Grounding & Synthesis"]
         Grounding["Source-Grounded Prompt Engine"]
-        LLM["Groq (LLaMA-3.3) / OpenAI / Local Synthesizer"]
+        LLM["Claude / Groq / OpenAI / Offline"]
         Citations["Grounded Citation & Latency Tracker"]
     end
 
@@ -74,9 +74,9 @@ flowchart TD
 | **✂️ Semantic Recursive Chunking** | `RecursiveTextSplitter` | Splits long documents with sliding window overlap while preserving section context and metadata. |
 | **🎯 Semantic Intent Routing** | `SemanticIntentRouter` | Classifies queries into Knowledge Retrieval, Text-to-SQL, Fast FAQ, or Conversational chat with confidence scores. |
 | **🔍 Hybrid Vector Search + MMR** | `HybridVectorStore` | Maximal Marginal Relevance (MMR) re-ranking balances semantic relevance with informational diversity. |
-| **📊 Natural Language Text-to-SQL** | `SQLAnalyticsAgent` | Translates natural language into safe, read-only SQLite queries over enterprise databases. |
-| **🛡️ Grounded Citations & Zero Hallucination** | `RAGGenerationChain` | Generates structured answers with exact bracketed document citations and relevance telemetry. |
-| **⚡ Zero-Dependency Offline Mode** | `DenseSemanticEmbeddings` | Operates seamlessly even without external API keys or heavy GPU runtimes. |
+| **📊 Database Questions** | `SQLAnalyticsAgent` | Picks one of four prepared SQL queries from keywords in the question. |
+| **🛡️ Checked Citations** | `grounded.py`, `RAGGenerationChain` | Answers only from the passages found. An answer with no citation, or a made-up one, becomes "I can't find that". |
+| **⚡ Offline Mode** | `DenseSemanticEmbeddings` | Works without an API key. It shows the closest passages and says that no AI model is connected. |
 
 ---
 
@@ -108,7 +108,8 @@ Project HashGyan/RAG/
 │   │   └── intent_router.py         # Query classifier (4 routes)
 │   ├── generation/                  # Grounded synthesis & Text-to-SQL
 │   │   ├── __init__.py
-│   │   ├── prompts.py               # Source-grounded prompt templates
+│   │   ├── grounded.py              # Prompt with numbered passages & citation check
+│   │   ├── prompts.py               # Small talk & SQL prompts
 │   │   ├── rag_chain.py             # LLM inference & citation tracking
 │   │   └── sql_agent.py             # NL-to-SQL query engine
 │   └── pipeline.py                  # Central enterprise RAG coordinator
@@ -152,10 +153,11 @@ pip install -r requirements.txt
 
 Create a `.env` file (or copy `.env.example`):
 ```ini
-GROQ_API_KEY=your_groq_api_key_here
-DEFAULT_LLM_MODEL=llama-3.3-70b-versatile
+ANTHROPIC_API_KEY=
+CLAUDE_MODEL=claude-opus-5-6
 ```
-*(If no API keys are provided, the system automatically uses the internal zero-dependency synthesizer!)*
+Get a key at https://platform.claude.com and never put `.env` on GitHub. For practice, `claude-haiku-5-5` costs much less.
+Groq and OpenAI keys work too, after `pip install groq` or `pip install openai`. With no key, the app runs in offline mode.
 
 ---
 
