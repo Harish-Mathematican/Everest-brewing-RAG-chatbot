@@ -1,7 +1,7 @@
 [project]
 name = "gyanlabs-enterprise-rag"
 version = "1.0.0"
-description = "Enterprise-Grade Multi-Source Retrieval-Augmented Generation (RAG) & Semantic Intent Routing Platform."
+description = "Answers questions from company documents with checked sources, and says so when it does not know."
 readme = "README.md"
 authors = [
     { name = "Harish Dhakal", email = "harish.dhakal@gyanlabs.ai" }
