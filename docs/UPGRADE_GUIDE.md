@@ -1,7 +1,7 @@
 # How this app was upgraded
 
-Each step below is one commit, so you can read the change with `git show`. Try to explain
-each step aloud before you read the interview answer.
+Each step below names the files it changed. Open them as you read, and try to explain each step
+aloud before you read the interview answer.
 
 | | Before | After |
 |---|---|---|
