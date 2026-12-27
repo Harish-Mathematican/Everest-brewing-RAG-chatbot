@@ -132,10 +132,10 @@ Project HashGyan/RAG/
 ### 1. Clone & Set Up Virtual Environment
 
 ```bash
-git clone https://github.com/Harish-Mathematican/GyanLabs-Enterprise-RAG.git
-cd GyanLabs-Enterprise-RAG
+git clone https://github.com/Harish-Mathematican/Everest-brewing-RAG-chatbot.git
+cd Everest-brewing-RAG-chatbot
 
-python -m venv .venv
+python3 -m venv .venv      # Windows: python -m venv .venv
 # Windows:
 .venv\Scripts\activate
 # macOS/Linux:
@@ -165,7 +165,7 @@ DEFAULT_LLM_MODEL=llama-3.3-70b-versatile
 ```bash
 streamlit run app.py
 ```
-*(Or double-click `run_app.bat` on Windows)*
+*(Or run `./run_app.sh` on Linux and Mac, or double-click `run_app.bat` on Windows.)*
 
 👉 Open **`http://localhost:8501`** in your browser.
 

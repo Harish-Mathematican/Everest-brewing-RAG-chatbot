@@ -14,6 +14,8 @@ dependencies = [
     "uvicorn>=0.28.0",
     "pydantic>=2.7.0",
     "python-dotenv>=1.0.0",
+    "anthropic>=1.0.0",
+    "pypdf>=4.2.0",
     "pytest>=8.0.0",
 ]
 
@@ -22,8 +24,6 @@ ai = [
     "groq>=0.9.0",
     "openai>=1.20.0",
     "sentence-transformers>=2.7.0",
-    "chromadb>=0.5.0",
-    "pypdf>=4.2.0",
 ]
 
 [build-system]
