@@ -96,33 +96,26 @@ def source_label(source):
 
 # Sidebar Controls & Stats
 with st.sidebar:
-    st.image("https://img.shields.io/badge/%23Gyan_Labs-Enterprise_RAG-0ea5e9?style=for-the-badge", use_container_width=True)
-    st.markdown("### ⚙️ System Controls")
+    st.markdown("### Settings")
 
-    retrieval_mode = st.selectbox(
-        "Retrieval Search Algorithm",
-        ["Maximal Marginal Relevance (MMR)", "Cosine Similarity (Standard)"],
-        index=0
-    )
-
-    top_k = st.slider("Top-K Retrieved Context Chunks", min_value=1, max_value=8, value=4)
-    force_route = st.selectbox("Intent Routing Override", ["Auto-Detect (Semantic)", "Knowledge Retrieval", "Structured SQL", "Fast FAQ", "Small-talk"])
+    top_k = st.slider("Passages to find", min_value=1, max_value=8, value=4)
+    force_route = st.selectbox("Where to look", ["Choose for me", "Knowledge Retrieval", "Structured SQL", "Fast FAQ", "Small Talk"])
 
     st.markdown("---")
-    st.markdown("### 📊 Vector Store Telemetry")
+    st.markdown("### Documents")
     stats = pipeline.get_system_stats()
-    st.metric("Total Indexed Chunks", stats["total_vectors"])
-    st.metric("Active Data Sources", len(stats["indexed_sources"]))
+    st.metric("Passages", stats["total_vectors"])
+    st.metric("Sources", len(stats["indexed_sources"]))
 
-    with st.expander("📚 View Indexed Sources"):
+    with st.expander("See the sources"):
         for src in stats["indexed_sources"]:
             st.markdown(f"• `{src}`")
 
-    if st.button("🔄 Re-Index All Enterprise Docs"):
+    if st.button("Read the documents again"):
         from src.config import DOCS_DIR
         pipeline.vector_store.reset()
         pipeline.ingest_directory(str(DOCS_DIR))
-        st.success("Re-indexed all enterprise documentation successfully!")
+        st.success("Done. The documents were read again.")
         st.rerun()
 
     st.markdown("---")
@@ -209,7 +202,7 @@ with tab_chat:
         # Generate response
         with st.chat_message("assistant"):
             with st.spinner("Retrieving semantic context and synthesizing answer..."):
-                route_override = None if force_route == "Auto-Detect (Semantic)" else force_route.lower().replace(" ", "_")
+                route_override = None if force_route == "Choose for me" else force_route.lower().replace(" ", "_")
                 result = pipeline.query(user_query, force_route=route_override, top_k=top_k)
 
                 route_icons = {
@@ -358,4 +351,3 @@ with tab_architecture:
     3. **Semantic Intent Router:** Classifies user queries into Knowledge Retrieval, Text-to-SQL, Fast FAQ, and Conversational Chat.
     4. **Source Grounding Engine:** Formats verified context passages and strictly enforces factual attribution.
     """)
-    st.image("https://img.shields.io/badge/Architecture-100%25%20Verified%20Open%20Source-success", use_container_width=False)
