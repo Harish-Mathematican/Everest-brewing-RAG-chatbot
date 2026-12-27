@@ -115,7 +115,10 @@ Project HashGyan/RAG/
 │   └── pipeline.py                  # Central enterprise RAG coordinator
 ├── tests/
 │   ├── __init__.py
-│   └── test_rag_pipeline.py         # Pytest unit test suite
+│   └── test_*.py                    # Free tests, no key needed
+├── evals/                           # 15 test questions and the score
+├── exercises/                       # Tests for you to make pass
+├── docs/UPGRADE_GUIDE.md            # What changed and why
 ├── app.py                           # Interactive Streamlit Web UI
 ├── api.py                           # FastAPI REST API endpoints
 ├── run_app.bat                      # Windows launcher
@@ -180,6 +183,12 @@ python api.py
 ---
 
 ## 🧪 Testing & Verification
+
+Score the search on 15 test questions (free, no key needed):
+```bash
+python -m evals.run
+```
+The steps behind this version, the scores and four exercises are in [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE.md).
 
 Run the automated Pytest test suite:
 ```bash
