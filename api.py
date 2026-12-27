@@ -1,7 +1,7 @@
 """
 #Gyan Labs - Enterprise RAG REST API (FastAPI)
 ==============================================
-Production-grade RESTful endpoints for multi-source document ingestion,
+REST endpoints for multi-source document ingestion,
 semantic vector search, text-to-SQL execution, and RAG synthesis.
 """
 
@@ -13,7 +13,7 @@ from src.pipeline import EnterpriseRAGPipeline
 
 app = FastAPI(
     title="#Gyan Labs Enterprise RAG API",
-    description="High-performance REST API for Retrieval-Augmented Generation, Semantic Routing, and Text-to-SQL Analytics.",
+    description="REST API for Retrieval-Augmented Generation, Semantic Routing, and Text-to-SQL Analytics.",
     version="1.0.0"
 )
 
