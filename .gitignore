@@ -27,3 +27,6 @@ data/uploads/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# The search index is rebuilt from the documents, so it does not belong in Git
+data/vectorstore/
